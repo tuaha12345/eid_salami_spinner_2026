@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌙 ঈদ সালামি স্পিনার!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400;600;800&family=Hind+Siliguri:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-dark: #0d4a2e;
+      --green-mid: #176b3f;
+      --green-light: #23a05a;
+      --gold: #f5c842;
+      --gold-dark: #c9a020;
+      --red: #e63946;
+      --cream: #fdf6e3;
+      --white: #ffffff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--green-dark);
+      font-family: 'Hind Siliguri', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Stars BG */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: twinkle var(--dur) ease-in-out infinite alternate;
+      opacity: 0.7;
+    }
+    @keyframes twinkle { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
+
+    /* Floating patterns */
+    .pattern-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(245,200,66,0.07) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(35,160,90,0.12) 0%, transparent 50%);
+    }
+
+    /* Header */
+    .header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 36px 20px 8px;
+    }
+    .moon-row {
+      font-size: 2.8rem;
+      letter-spacing: 8px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    h1 {
+      font-family: 'Baloo Da 2', cursive;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 2px 18px rgba(245,200,66,0.4), 0 0 40px rgba(245,200,66,0.2);
+      line-height: 1.1;
+      margin-top: 6px;
+    }
+    h1 span { color: var(--white); }
+
+    .subtitle {
+      margin-top: 10px;
+      font-size: 1.08rem;
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 0.5px;
+    }
+
+    /* Main area */
+    .main {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 20px 16px 40px;
+    }
+
+    /* Wheel container */
+    .wheel-wrap {
+      position: relative;
+      width: min(420px, 92vw);
+      height: min(420px, 92vw);
+      filter: drop-shadow(0 8px 40px rgba(0,0,0,0.5));
+    }
+    canvas#wheel {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Arrow/pointer */
+    .pointer {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 0;
+      height: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .pointer-pin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 22px;
+      height: 22px;
+      background: var(--white);
+      border-radius: 50%;
+      border: 3px solid var(--gold-dark);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      z-index: 21;
+    }
+    /* Triangle pointing right (the wheel spins, pointer fixed at right side) */
+    .arrow-right {
+      position: absolute;
+      right: -22px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 18px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-left: 32px solid var(--gold);
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+      z-index: 22;
+    }
+
+    /* Spin button */
+    .spin-btn {
+      font-family: 'Baloo Da 2', cursive;
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: 16px 52px;
+      background: linear-gradient(135deg, var(--gold) 0%, #ffaa00 100%);
+      color: var(--green-dark);
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      box-shadow: 0 6px 28px rgba(245,200,66,0.4), 0 2px 0 var(--gold-dark);
+      transition: transform 0.12s, box-shadow 0.12s;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+    .spin-btn:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 10px 32px rgba(245,200,66,0.55), 0 2px 0 var(--gold-dark);
+    }
+    .spin-btn:active:not(:disabled) { transform: scale(0.97); }
+    .spin-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .spin-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.5s;
+    }
+    .spin-btn:hover::after { transform: translateX(100%); }
+
+    /* Result card */
+    .result-card {
+      background: linear-gradient(135deg, rgba(23,107,63,0.85) 0%, rgba(13,74,46,0.95) 100%);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 28px 40px;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+      display: none;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .result-card.show { display: block; }
+
+    .result-amount {
+      font-family: 'Baloo Da 2', cursive;
+      font-size: clamp(3rem, 10vw, 5rem);
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 2px 20px rgba(245,200,66,0.6);
+      line-height: 1;
+    }
+    .result-label {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.65);
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+    .result-msg {
+      margin-top: 14px;
+      font-size: 1.1rem;
+      color: var(--white);
+      line-height: 1.5;
+      font-weight: 600;
+    }
+    .result-emoji {
+      font-size: 2.2rem;
+      margin-top: 8px;
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg) translateX(var(--drift)); opacity: 0; }
+    }
+
+    /* Footer */
+    .footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 16px;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.82rem;
+    }
+
+    /* Ornament divider */
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gold);
+      font-size: 1.2rem;
+      opacity: 0.5;
+    }
+    .ornament::before, .ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* Lantern decorations */
+    .lanterns {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      font-size: 2.4rem;
+      animation: swayLanterns 3s ease-in-out infinite alternate;
+    }
+    @keyframes swayLanterns {
+      from { transform: rotate(-3deg); }
+      to { transform: rotate(3deg); }
+    }
+
+    /* Tick sound visual */
+    .tick-flash {
+      position: absolute;
+      top: 50%;
+      right: -30px;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .tick-flash.active { animation: tickFlash 0.1s ease; }
+    @keyframes tickFlash { 0%{opacity:1;transform:translateY(-50%) scale(1.5)} 100%{opacity:0;transform:translateY(-50%) scale(0.5)} }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="pattern-bg"></div>
+
+<div class="header">
+  <div class="moon-row">🌙 ✨ 🌙</div>
+  <h1>ঈদ <span>সালামি</span> স্পিনার!</h1>
+  <p class="subtitle">সালামি চাইতে যাওয়ার আগে মানসিক প্রস্তুতি নিন 😂</p>
+  <br>
+  <div class="lanterns">🏮 🏮 🏮</div>
+</div>
+
+<div class="main">
+  <div class="wheel-wrap" id="wheelWrap">
+    <canvas id="wheel" width="420" height="420"></canvas>
+    <!-- pointer at right -->
+    <div class="pointer">
+      <div class="pointer-pin"></div>
+    </div>
+    <div class="arrow-right" id="arrow"></div>
+    <div class="tick-flash" id="tickFlash"></div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="spin()">🎰 ঘোরাও!</button>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-label">তুমি পাবে</div>
+    <div class="result-amount" id="resultAmount">—</div>
+    <div class="result-label">টাকা</div>
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-msg" id="resultMsg"></div>
+  </div>
+
+  <div class="ornament">✦ ঈদ মুবারাক — এখন সালামি চাইতে যাও ✦</div>
+</div>
+
+<div class="footer">Made with 😭 &amp; হাসির কান্না for Eid 2026 • সালামি না পেলে আমাদের দোষ নেই 🙏</div>
+
+<script>
+  // Generate stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%; top:${Math.random()*100}%;
+      --dur:${1.5 + Math.random()*3}s;
+      animation-delay:${Math.random()*3}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // Wheel setup
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const SIZE = 420;
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+
+  const segments = [
+    { label: '১ টাকা',   amount: 1,    color: '#c0392b', text: '#fff' },
+    { label: '২ টাকা',   amount: 2,    color: '#e67e22', text: '#fff' },
+    { label: '৫ টাকা',   amount: 5,    color: '#f39c12', text: '#1a1a1a' },
+    { label: '১০ টাকা',  amount: 10,   color: '#27ae60', text: '#fff' },
+    { label: '২০ টাকা',  amount: 20,   color: '#2980b9', text: '#fff' },
+    { label: '৫০ টাকা',  amount: 50,   color: '#8e44ad', text: '#fff' },
+    { label: '১০০ টাকা', amount: 100,  color: '#16a085', text: '#fff' },
+    { label: '৫০০ টাকা', amount: 500,  color: '#d4ac0d', text: '#1a1a1a' },
+    { label: '১০০০ টাকা',amount: 1000, color: '#e74c3c', text: '#fff' },
+  ];
+
+  const NUM = segments.length;
+  const ARC = (2 * Math.PI) / NUM;
+  const CX = SIZE / 2, CY = SIZE / 2, R = SIZE / 2 - 14;
+
+  let currentAngle = 0;
+  let spinning = false;
+
+  function drawWheel(angle) {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+
+    // Outer glow ring
+    const grad = ctx.createRadialGradient(CX, CY, R - 10, CX, CY, R + 10);
+    grad.addColorStop(0, 'rgba(245,200,66,0.6)');
+    grad.addColorStop(1, 'transparent');
+    ctx.beginPath();
+    ctx.arc(CX, CY, R + 10, 0, 2 * Math.PI);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Outer ring border
+    ctx.beginPath();
+    ctx.arc(CX, CY, R + 6, 0, 2 * Math.PI);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#f5c842';
+    ctx.stroke();
+
+    // Segments
+    for (let i = 0; i < NUM; i++) {
+      const startAngle = angle + i * ARC;
+      const endAngle = startAngle + ARC;
+      const seg = segments[i];
+
+      // Segment fill
+      ctx.beginPath();
+      ctx.moveTo(CX, CY);
+      ctx.arc(CX, CY, R, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = seg.color;
+      ctx.fill();
+
+      // Segment border
+      ctx.beginPath();
+      ctx.moveTo(CX, CY);
+      ctx.arc(CX, CY, R, startAngle, endAngle);
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Text
+      ctx.save();
+      ctx.translate(CX, CY);
+      ctx.rotate(startAngle + ARC / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = seg.text;
+      ctx.font = `bold ${NUM > 8 ? 15 : 17}px 'Hind Siliguri', sans-serif`;
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(seg.label, R - 14, 5);
+      ctx.restore();
+    }
+
+    // Center circle
+    ctx.beginPath();
+    ctx.arc(CX, CY, 38, 0, 2 * Math.PI);
+    const cGrad = ctx.createRadialGradient(CX - 8, CY - 8, 0, CX, CY, 38);
+    cGrad.addColorStop(0, '#ffe066');
+    cGrad.addColorStop(1, '#c9a020');
+    ctx.fillStyle = cGrad;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+
+    // Center moon emoji
+    ctx.font = '22px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'transparent';
+    ctx.fillText('🌙', CX, CY);
+  }
+
+  drawWheel(currentAngle);
+
+  // Messages
+  const messages = {
+    1:    { msg: "১ টাকা! ভাই তুমি কি সত্যিই সালামি চাইতে গিয়েছিলে নাকি ভিক্ষা করতে গিয়েছিলে? 😭 এই টাকায় কি করবে এখন, ফ্রেমে বাঁধাও?", emoji: "😭🖼️" },
+    2:    { msg: "২ টাকা পেয়ে তুমি কি হাসলে নাকি কাঁদলে? 😂 মুখের expression টা এখন নিশ্চয়ই অসাধারণ একটা কিছু হয়েছে!", emoji: "😂😐" },
+    5:    { msg: "৫ টাকা! তুমি এত বড় হইছো, এত পড়ালেখা করলে — শেষমেশ ৫ টাকার মালিক! 🎓 তোমার জীবনের সাফল্য এটাই।", emoji: "😅🎓" },
+    10:   { msg: "১০ টাকা পেয়ে তুমি মনে মনে কি বললে? 'শুকরিয়া' নাকি 'এইটুকু?!' 😤 মুখে হাসি কিন্তু ভেতরে আগ্নেয়গিরি!", emoji: "🌋😇" },
+    20:   { msg: "২০ টাকা! তুমি এখন ভাবছো এই টাকায় কি কিনবে, তাই না? 😄 সত্যি কথা বলো — মাথায় চিপসের প্যাকেট আসছে!", emoji: "👑🍟" },
+    50:   { msg: "৫০ টাকা! তুমি নিশ্চয়ই সেলাম দেওয়ার সময় সবচেয়ে মিষ্টি হাসিটা দিয়েছিলে, তাই না? 😁 ইনভেস্টমেন্ট সফল!", emoji: "😁💼" },
+    100:  { msg: "১০০ টাকা! তুমি কি জুমার নামাজে গিয়েছিলে নাকি পরীক্ষায় ভালো করেছিলে? যাই হোক, এইবার তুমি একটু VIP! 😎", emoji: "😎💯" },
+    500:  { msg: "৫০০ টাকা?! তুমি কি গোপনে কোনো ভালো কাজ করেছিলে? নাকি সারাবছর এত ভালো ছিলে যে সবাই অবাক?! 🤩 তোমার দিন আজ!", emoji: "🤩🔥💰" },
+    1000: { msg: "১০০০ টাকা?! তুমি কি সত্যিই এটা বিশ্বাস করছো? 😱 ভাই স্ক্রিনশট নাও, সেভ করো — এই মুহূর্ত জীবনে একবারই আসে! তুমি legend! 👑", emoji: "🤑👑🏆" },
+  };
+
+  function getWinningSegment(finalAngle) {
+    // Pointer is at the RIGHT side (angle = 0)
+    // Normalize angle to find which segment is at the right
+    const normalized = ((finalAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    // The pointer is at angle 0 from center. The segment at angle 0 is:
+    // segment i starts at i*ARC + finalAngle
+    // We want i*ARC + finalAngle ≡ 0 (mod 2π) → i*ARC ≡ -finalAngle
+    const pointerAngle = ((-normalized) + 2 * Math.PI) % (2 * Math.PI);
+    const idx = Math.floor(pointerAngle / ARC) % NUM;
+    return segments[idx];
+  }
+
+  function spin() {
+    if (spinning) return;
+    spinning = true;
+    document.getElementById('spinBtn').disabled = true;
+    document.getElementById('resultCard').classList.remove('show');
+
+    // Pick a random winning index
+    const winIdx = Math.floor(Math.random() * NUM);
+
+    // Calculate how many full rotations + land on winIdx
+    // winIdx segment midpoint in wheel coords: -(winIdx + 0.5) * ARC
+    // We want: currentAngle + totalSpin ≡ -(winIdx + 0.5)*ARC + randomSmall
+    const extraSpins = (5 + Math.floor(Math.random() * 5)) * 2 * Math.PI;
+    const targetAngle = -(winIdx + 0.5) * ARC + (Math.random() - 0.5) * ARC * 0.6;
+    const totalSpin = extraSpins + ((targetAngle - currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    const finalAngle = currentAngle + totalSpin;
+
+    const duration = 4500 + Math.random() * 1000;
+    const startTime = performance.now();
+    const startAngle = currentAngle;
+
+    let lastSegIdx = -1;
+
+    function easeOut(t) {
+      return 1 - Math.pow(1 - t, 4);
+    }
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      const easedT = easeOut(t);
+      currentAngle = startAngle + totalSpin * easedT;
+      drawWheel(currentAngle);
+
+      // Tick effect
+      const normalized = ((currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const segIdx = Math.floor((((-normalized) + 2 * Math.PI) % (2 * Math.PI)) / ARC) % NUM;
+      if (segIdx !== lastSegIdx) {
+        lastSegIdx = segIdx;
+        flashTick();
+      }
+
+      if (t < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        currentAngle = finalAngle;
+        drawWheel(currentAngle);
+        spinning = false;
+        document.getElementById('spinBtn').disabled = false;
+        document.getElementById('spinBtn').textContent = '🔄 আবার ঘোরাও!';
+        showResult(segments[winIdx]);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  function flashTick() {
+    const tf = document.getElementById('tickFlash');
+    tf.classList.remove('active');
+    void tf.offsetWidth; // reflow
+    tf.classList.add('active');
+  }
+
+  function showResult(seg) {
+    const card = document.getElementById('resultCard');
+    const amountEl = document.getElementById('resultAmount');
+    const msgEl = document.getElementById('resultMsg');
+    const emojiEl = document.getElementById('resultEmoji');
+
+    amountEl.textContent = seg.amount.toLocaleString('bn-BD');
+    const info = messages[seg.amount];
+    msgEl.textContent = info.msg;
+    emojiEl.textContent = info.emoji;
+    card.classList.add('show');
+
+    // Confetti for big amounts
+    if (seg.amount >= 100) {
+      launchConfetti(seg.amount >= 500 ? 80 : 40);
+    }
+  }
+
+  function launchConfetti(count) {
+    const colors = ['#f5c842','#e63946','#23a05a','#3498db','#9b59b6','#e67e22','#ffffff'];
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        const drift = (Math.random() - 0.5) * 300;
+        c.style.cssText = `
+          left: ${Math.random()*100}%;
+          background: ${colors[Math.floor(Math.random()*colors.length)]};
+          animation-duration: ${2 + Math.random()*2}s;
+          animation-delay: ${Math.random()*0.5}s;
+          transform: rotate(${Math.random()*360}deg);
+          --drift: ${drift}px;
+          width: ${6+Math.random()*8}px;
+          height: ${8+Math.random()*10}px;
+        `;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4500);
+      }, i * 30);
+    }
+  }
+</script>
+</body>
+</html>
